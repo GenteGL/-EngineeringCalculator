@@ -18,7 +18,6 @@
 #include <QGuiApplication>
 #include <QSizePolicy>
 
-// ── утилита: физическая ширина экрана в px ────────────────────────────────
 static int screenW() {
     auto* s = QGuiApplication::primaryScreen();
     return s ? s->availableSize().width() : 400;
@@ -32,15 +31,13 @@ MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent), m_exprLabel(nullptr), m_displayLabel(nullptr)
 {
     setWindowTitle("Инженерный калькулятор");
-    // Убираем фиксированный размер — растягиваемся на весь экран
     setupUi();
     applyStyle();
     updateDisplay();
-    showMaximized();   // полноэкранный режим на телефоне
+    showMaximized();
 }
 
 void MainWindow::applyStyle() {
-    // Масштабируем шрифты относительно ширины экрана
     int w = screenW();
     int baseFontPx  = qMax(11, w / 38);   // ~11–16px
     int dispFontPx  = qMax(28, w / 12);   // ~32–40px
@@ -101,13 +98,12 @@ void MainWindow::applyStyle() {
 
 QPushButton* MainWindow::makeBtn(const QString& text, const QString& cls) {
     QPushButton* btn = new QPushButton(text);
-    // Минимальная высота — пропорция экрана (удобно тыкать пальцем)
     int minH = qMax(40, screenH() / 16);
     btn->setMinimumHeight(minH);
     btn->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     btn->setCursor(Qt::PointingHandCursor);
 
-    int fs = qMax(12, screenW() / 34);   // масштабируемый шрифт
+    int fs = qMax(12, screenW() / 34);
 
     if (cls == "digit") {
         btn->setStyleSheet(QString(R"(
@@ -169,7 +165,6 @@ void MainWindow::setupUi() {
     root->setContentsMargins(6, 6, 6, 6);
     root->setSpacing(4);
 
-    // --- Дисплей ---
     QWidget* displayBox = new QWidget();
     displayBox->setObjectName("displayBox");
     displayBox->setMinimumHeight(qMax(70, screenH() / 11));
@@ -190,7 +185,6 @@ void MainWindow::setupUi() {
     dispLayout->addWidget(m_displayLabel);
     root->addWidget(displayBox);
 
-    // --- Режим углов (компактная строка) ---
     QHBoxLayout* angleRow = new QHBoxLayout();
     angleRow->setContentsMargins(4, 0, 4, 0);
     QLabel* angleLabel = new QLabel("Углы:");
@@ -207,15 +201,11 @@ void MainWindow::setupUi() {
 
     connect(radDeg, &QRadioButton::toggled, this, &MainWindow::onAngleModeToggled);
 
-    // --- Вкладки ---
     m_tabs = new QTabWidget();
     m_tabs->setUsesScrollButtons(true);
     QTabWidget* tabs = m_tabs;
-    // Вкладки занимают всё оставшееся пространство
     tabs->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-    root->addWidget(tabs, 1);   // stretch=1 — тянется
-
-    // ── вспомогалки для повторяющихся рядов ──────────────────────────────
+    root->addWidget(tabs, 1);
     auto addDigitBlock = [&](QGridLayout* g, int startRow,
                              std::function<void(int)> onDigit,
                              std::function<void(char)> onOp,
@@ -248,9 +238,7 @@ void MainWindow::setupUi() {
         g->addWidget(bEq, startRow+3, 3);
     };
 
-    // ═══════════════════════════════════════════════════════════════════════
     // Вкладка 1: Основной
-    // ═══════════════════════════════════════════════════════════════════════
     {
         QWidget* tab = new QWidget();
         QGridLayout* g = new QGridLayout(tab);
@@ -267,7 +255,6 @@ void MainWindow::setupUi() {
             g->addWidget(b, 0, i);
         }
 
-        // Ряд 1: √ x² xʸ π e
         struct FnBtn2 { QString lbl; std::function<void()> cb; };
         FnBtn2 r1[] = {
                        {"√",  [this]{ onFunction("sqrt"); }},
@@ -283,7 +270,6 @@ void MainWindow::setupUi() {
             g->addWidget(b, 1, i);
         }
 
-        // Ряд 2: AC ⌫ % +/-  ÷  (5 колонок)
         auto mkU = [&](const QString& lbl, auto slot) {
             QPushButton* b = makeBtn(lbl,"util");
             connect(b,&QPushButton::clicked,this,slot);
@@ -297,7 +283,6 @@ void MainWindow::setupUi() {
         connect(bDiv,&QPushButton::clicked,this,[this]{ onOperator('/'); });
         g->addWidget(bDiv, 2, 4);
 
-        // Скобки в 5-й колонке
         QPushButton* bOP = makeBtn("(","util");
         connect(bOP,&QPushButton::clicked,this,[this]{ onOperator('('); });
         g->addWidget(bOP, 3, 4);
@@ -305,7 +290,6 @@ void MainWindow::setupUi() {
         connect(bCP,&QPushButton::clicked,this,[this]{ onOperator(')'); });
         g->addWidget(bCP, 4, 4);
 
-        // Цифры 7–0, операторы × − +, точка, = (колонки 0–3)
         int digs[3][3]={{7,8,9},{4,5,6},{1,2,3}};
         char ops2[3]={'*','-','+'};
         QString opL[3]={"×","−","+"};
@@ -338,9 +322,7 @@ void MainWindow::setupUi() {
         tabs->addTab(tab, "Основной");
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // Вкладка 2: Тригонометрия
-    // ═══════════════════════════════════════════════════════════════════════
     {
         QWidget* tab = new QWidget();
         QGridLayout* g = new QGridLayout(tab);
@@ -386,9 +368,7 @@ void MainWindow::setupUi() {
         tabs->addTab(tab,"Тригонометрия");
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // Вкладка 3: Дополнительно
-    // ═══════════════════════════════════════════════════════════════════════
     {
         QWidget* tab = new QWidget();
         QGridLayout* g = new QGridLayout(tab);
@@ -431,20 +411,16 @@ void MainWindow::setupUi() {
         tabs->addTab(tab,"Дополнительно");
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
     // Вкладка 4: Дробь
-    // ═══════════════════════════════════════════════════════════════════════
     setupFractionTab(tabs);
 }
 
-// ---------------------------------------------------------------------------
 void MainWindow::setupFractionTab(QTabWidget* tabs) {
     QWidget* tabFrac = new QWidget();
     QVBoxLayout* vFrac = new QVBoxLayout(tabFrac);
     vFrac->setContentsMargins(5, 3, 5, 3);
     vFrac->setSpacing(3);
 
-    // Блок результата
     QWidget* resBox = new QWidget();
     resBox->setObjectName("fracResBox");
     resBox->setStyleSheet("QWidget#fracResBox{background:#16213e;border-radius:10px;}");
@@ -465,7 +441,6 @@ void MainWindow::setupFractionTab(QTabWidget* tabs) {
     rL->addWidget(m_fracResultLabel);
     vFrac->addWidget(resBox);
 
-    // Виджет дроби
     m_fracWidget = new FractionWidget();
     m_fracWidget->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     m_fracWidget->setFixedHeight(qMax(90, screenH()/9));
@@ -474,7 +449,6 @@ void MainWindow::setupFractionTab(QTabWidget* tabs) {
     connect(m_fracWidget,&FractionWidget::switchField,   this,&MainWindow::onFracSwitch);
     connect(m_fracWidget,&FractionWidget::evaluateRequested,this,&MainWindow::onFracEvaluate);
 
-    // Кнопки функций
     QGridLayout* gFn = new QGridLayout();
     gFn->setSpacing(4); gFn->setContentsMargins(0,0,0,0);
 
@@ -502,7 +476,6 @@ void MainWindow::setupFractionTab(QTabWidget* tabs) {
     for (int r=0;r<3;r++) gFn->setRowStretch(r,1);
     vFrac->addLayout(gFn);
 
-    // Цифровая клавиатура
     QGridLayout* gNum = new QGridLayout();
     gNum->setSpacing(4); gNum->setContentsMargins(0,0,0,0);
 
@@ -556,22 +529,21 @@ void MainWindow::setupFractionTab(QTabWidget* tabs) {
     m_fracTabIndex = tabs->addTab(tabFrac,"Дробь");
 }
 
-// ---------------------------------------------------------------------------
 void MainWindow::updateDisplay() {
     m_displayLabel->setText(m_engine.displayValue());
     m_exprLabel->setText(m_engine.expressionText());
 }
 
-void MainWindow::onDigit(int d)          { m_engine.inputDigit(d);     updateDisplay(); }
-void MainWindow::onDot()                 { m_engine.inputDot();        updateDisplay(); }
-void MainWindow::onOperator(char op)     { m_engine.inputOperator(op); updateDisplay(); }
+void MainWindow::onDigit(int d) { m_engine.inputDigit(d); updateDisplay(); }
+void MainWindow::onDot() { m_engine.inputDot(); updateDisplay(); }
+void MainWindow::onOperator(char op) { m_engine.inputOperator(op); updateDisplay(); }
 void MainWindow::onFunction(const QString& fn) { m_engine.inputFunction(fn); updateDisplay(); }
-void MainWindow::onConstant(const QString& c)  { m_engine.inputConstant(c);  updateDisplay(); }
-void MainWindow::onEquals()              { m_engine.calculate();       updateDisplay(); }
-void MainWindow::onClear()               { m_engine.clear();           updateDisplay(); }
-void MainWindow::onBackspace()           { m_engine.backspace();       updateDisplay(); }
-void MainWindow::onSign()                { m_engine.inputSign();       updateDisplay(); }
-void MainWindow::onPercent()             { m_engine.inputPercent();    updateDisplay(); }
+void MainWindow::onConstant(const QString& c) { m_engine.inputConstant(c); updateDisplay(); }
+void MainWindow::onEquals() { m_engine.calculate(); updateDisplay(); }
+void MainWindow::onClear() { m_engine.clear(); updateDisplay(); }
+void MainWindow::onBackspace() { m_engine.backspace(); updateDisplay(); }
+void MainWindow::onSign() { m_engine.inputSign(); updateDisplay(); }
+void MainWindow::onPercent() { m_engine.inputPercent(); updateDisplay(); }
 
 void MainWindow::onAngleModeToggled(bool deg) {
     m_engine.setAngleMode(deg ? AngleMode::Degrees : AngleMode::Radians);
@@ -589,21 +561,20 @@ void MainWindow::keyPressEvent(QKeyEvent *event) {
     case Qt::Key_7: onDigit(7); break;
     case Qt::Key_8: onDigit(8); break;
     case Qt::Key_9: onDigit(9); break;
-    case Qt::Key_Plus:     onOperator('+'); break;
-    case Qt::Key_Minus:    onOperator('-'); break;
+    case Qt::Key_Plus: onOperator('+'); break;
+    case Qt::Key_Minus: onOperator('-'); break;
     case Qt::Key_Asterisk: onOperator('*'); break;
-    case Qt::Key_Slash:    onOperator('/'); break;
+    case Qt::Key_Slash: onOperator('/'); break;
     case Qt::Key_Period:
-    case Qt::Key_Comma:    onDot(); break;
+    case Qt::Key_Comma: onDot(); break;
     case Qt::Key_Return:
-    case Qt::Key_Enter:    onEquals(); break;
+    case Qt::Key_Enter: onEquals(); break;
     case Qt::Key_Backspace: onBackspace(); break;
-    case Qt::Key_Escape:   onClear(); break;
+    case Qt::Key_Escape: onClear(); break;
     default: QMainWindow::keyPressEvent(event);
     }
 }
 
-// ── Слоты вкладки «Дробь» ───────────────────────────────────────────────
 void MainWindow::onFracDigit(int d)   { m_fracWidget->appendToActive(QString::number(d)); }
 void MainWindow::onFracDot()          { m_fracWidget->appendToActive("."); }
 void MainWindow::onFracSign()         { m_fracWidget->appendToActive("-"); }
@@ -616,7 +587,7 @@ void MainWindow::onFracSwitch()       {
     else m_fracWidget->focusNumerator();
 }
 
-static double evalSimple(const QString& raw, AngleMode mode);  // объявление
+static double evalSimple(const QString& raw, AngleMode mode);
 
 void MainWindow::onFracEvaluate() {
     QString numStr = m_fracWidget->numeratorText();
@@ -641,7 +612,6 @@ void MainWindow::onFracEvaluate() {
     updateDisplay();
 }
 
-// ── evalSimple (парсер выражений для дроби) ─────────────────────────────
 static double evalSimple(const QString& raw, AngleMode mode) {
     QString expr = raw;
     expr.replace("π", QString::number(M_PI,'g',15));

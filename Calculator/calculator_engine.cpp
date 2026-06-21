@@ -25,7 +25,6 @@ double CalculatorEngine::fromRad(double rad) const {
 QString CalculatorEngine::displayValue() const { return m_display; }
 
 QString CalculatorEngine::expressionText() const {
-    // Пока вводим аргумент — показываем "sin(42" в строке выражения
     if (m_inFnArg && !m_pendingFn.isEmpty()) {
         return m_pendingFn + "(" + (m_display == "0" ? "" : m_display);
     }
@@ -55,7 +54,6 @@ void CalculatorEngine::inputOperator(char op) {
         m_expression += m_display;
         m_newNumber = true;
     }
-    // заменяем последний оператор если нажали два подряд
     if (!m_expression.isEmpty()) {
         QChar last = m_expression.back();
         if (last == '+' || last == '-' || last == '*' || last == '/') {
@@ -66,7 +64,6 @@ void CalculatorEngine::inputOperator(char op) {
 }
 
 void CalculatorEngine::inputFunction(const QString& fn) {
-    // Функции pow2, pow3, inv применяются мгновенно к текущему числу
     if (fn == "pow2" || fn == "pow3" || fn == "inv") {
         double val = m_display.toDouble();
         double res = applyFunction(fn, val);
@@ -82,12 +79,10 @@ void CalculatorEngine::inputFunction(const QString& fn) {
         return;
     }
 
-    // Все остальные функции — переходим в режим ввода аргумента
     m_hasResult = false;
     m_pendingFn = fn;
     m_inFnArg = true;
 
-    // Показываем "sin(" в строке выражения, дисплей сбрасываем для ввода аргумента
     m_expression = fn + "(";
     m_display = "0";
     m_newNumber = true;
@@ -132,7 +127,6 @@ void CalculatorEngine::closeParen() {
 }
 
 void CalculatorEngine::calculate() {
-    // Если ждём аргумент функции — вычисляем fn(display)
     if (m_inFnArg && !m_pendingFn.isEmpty()) {
         double arg = m_display.toDouble();
         double res = applyFunction(m_pendingFn, arg);
@@ -152,7 +146,6 @@ void CalculatorEngine::calculate() {
 
     if (!m_newNumber) m_expression += m_display;
 
-    // Найти оператор на верхнем уровне справа
     QString expr = m_expression;
     int depth = 0;
     int opPos = -1;
@@ -207,7 +200,6 @@ void CalculatorEngine::clear() {
 void CalculatorEngine::backspace() {
     if (m_hasResult) { clear(); return; }
     if (m_inFnArg && m_display == "0") {
-        // Отмена функции — выходим из режима
         clear();
         return;
     }
@@ -218,26 +210,26 @@ void CalculatorEngine::backspace() {
 }
 
 double CalculatorEngine::applyFunction(const QString& fn, double arg) {
-    if (fn == "sin")  return sin(toRad(arg));
-    if (fn == "cos")  return cos(toRad(arg));
-    if (fn == "tan")  return tan(toRad(arg));
-    if (fn == "cot")  return 1.0 / tan(toRad(arg));
+    if (fn == "sin") return sin(toRad(arg));
+    if (fn == "cos") return cos(toRad(arg));
+    if (fn == "tan") return tan(toRad(arg));
+    if (fn == "cot") return 1.0 / tan(toRad(arg));
     if (fn == "asin") return fromRad(asin(arg));
     if (fn == "acos") return fromRad(acos(arg));
     if (fn == "atan") return fromRad(atan(arg));
     if (fn == "sinh") return sinh(arg);
     if (fn == "cosh") return cosh(arg);
     if (fn == "tanh") return tanh(arg);
-    if (fn == "log")  return (arg > 0) ? log10(arg) : std::numeric_limits<double>::quiet_NaN();
-    if (fn == "ln")   return (arg > 0) ? log(arg)   : std::numeric_limits<double>::quiet_NaN();
+    if (fn == "log") return (arg > 0) ? log10(arg) : std::numeric_limits<double>::quiet_NaN();
+    if (fn == "ln") return (arg > 0) ? log(arg)   : std::numeric_limits<double>::quiet_NaN();
     if (fn == "log2") return (arg > 0) ? log2(arg)  : std::numeric_limits<double>::quiet_NaN();
     if (fn == "sqrt") return (arg >= 0) ? sqrt(arg) : std::numeric_limits<double>::quiet_NaN();
     if (fn == "cbrt") return cbrt(arg);
     if (fn == "pow2") return arg * arg;
     if (fn == "pow3") return arg * arg * arg;
-    if (fn == "inv")  return (std::abs(arg) > 1e-15) ? 1.0 / arg : std::numeric_limits<double>::quiet_NaN();
-    if (fn == "abs")  return std::abs(arg);
-    if (fn == "exp")  return exp(arg);
+    if (fn == "inv") return (std::abs(arg) > 1e-15) ? 1.0 / arg : std::numeric_limits<double>::quiet_NaN();
+    if (fn == "abs") return std::abs(arg);
+    if (fn == "exp") return exp(arg);
     if (fn == "floor") return floor(arg);
     if (fn == "ceil") return ceil(arg);
     return arg;

@@ -27,12 +27,10 @@ static const QString STYLE_INACTIVE = R"(
 )";
 
 FractionWidget::FractionWidget(QWidget* parent) : QWidget(parent) {
-    // Внешний контейнер — по центру
     QHBoxLayout* outer = new QHBoxLayout(this);
     outer->setContentsMargins(0, 0, 0, 0);
     outer->setAlignment(Qt::AlignCenter);
 
-    // Внутренний вертикальный столбик: числитель / черта / знаменатель
     QWidget* col = new QWidget();
     col->setMinimumWidth(220);
     col->setMaximumWidth(360);
@@ -110,7 +108,6 @@ void FractionWidget::clearAll() {
     focusNumerator();
 }
 
-// Перехватываем Tab и Enter внутри полей
 bool FractionWidget::eventFilter(QObject* obj, QEvent* ev) {
     if (ev->type() == QEvent::KeyPress) {
         QKeyEvent* ke = static_cast<QKeyEvent*>(ev);

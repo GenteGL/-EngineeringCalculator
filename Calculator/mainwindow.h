@@ -27,7 +27,6 @@ private slots:
     void onPercent();
     void onAngleModeToggled(bool deg);
 
-    // Дробь
     void onFracDigit(int d);
     void onFracOperator(const QString& op);
     void onFracFunction(const QString& fn);
@@ -46,11 +45,11 @@ private:
     QPushButton* makeBtn(const QString& text, const QString& color = "");
 
     CalculatorEngine m_engine;
-    QLabel*          m_exprLabel;
-    QLabel*          m_displayLabel;
-    FractionWidget*  m_fracWidget;
-    QLabel*          m_fracResultLabel;
-    QLabel*          m_fracExprLabel;
-    QTabWidget*      m_tabs;
-    int              m_fracTabIndex = -1;
+    QLabel* m_exprLabel;
+    QLabel* m_displayLabel;
+    FractionWidget* m_fracWidget;
+    QLabel* m_fracResultLabel;
+    QLabel* m_fracExprLabel;
+    QTabWidget* m_tabs;
+    int m_fracTabIndex = -1;
 };
